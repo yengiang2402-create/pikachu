@@ -108,7 +108,7 @@ export function usePikachuGame() {
     highScore: 0,
     timeLeft: 180,
     hintsLeft: 3,
-    shufflesLeft: 5,
+    shufflesLeft: 3,
     status: "START",
     selectedTile: null,
     connectingPath: null,
@@ -212,7 +212,7 @@ export function usePikachuGame() {
   const manualShuffle = useCallback(() => {
     if (state.status !== "PLAYING" || state.connectingPath !== null) return;
     if (state.shufflesLeft <= 0) {
-      showToast("No shuffles left!");
+      showToast("Hết lượt đổi vị trí!");
       playSound("fail");
       return;
     }
@@ -223,15 +223,38 @@ export function usePikachuGame() {
         row.map((t) => ({ ...t, isSelected: false }))
       );
 
-      const shuffledBoard = shuffleService.shuffle(clearedBoard);
-      playSound("shuffle");
-      showToast("Board Shuffled!");
+      let shuffledBoard = shuffleService.shuffle(clearedBoard);
+      let currentShufflesLeft = prev.shufflesLeft - 1;
+      let nextStatus = prev.status;
+
+      let hasMoves = hintService.getHint(shuffledBoard) !== null;
+      if (!hasMoves) {
+        // If manual shuffle has no moves, try auto-shuffling if we still have shuffles left
+        while (!hasMoves && currentShufflesLeft > 0) {
+          shuffledBoard = shuffleService.shuffle(shuffledBoard);
+          currentShufflesLeft--;
+          hasMoves = hintService.getHint(shuffledBoard) !== null;
+        }
+
+        if (!hasMoves) {
+          nextStatus = "GAME_OVER";
+          playSound("gameover");
+          showToast("Không còn nước đi và đã hết lượt đổi vị trí!");
+        } else {
+          showToast("Đã đảo vị trí các ô!");
+          playSound("shuffle");
+        }
+      } else {
+        showToast("Đã đảo vị trí các ô!");
+        playSound("shuffle");
+      }
 
       return {
         ...prev,
-        board: [...shuffledBoard],
+        board: shuffledBoard,
         selectedTile: null,
-        shufflesLeft: prev.shufflesLeft - 1,
+        shufflesLeft: currentShufflesLeft,
+        status: nextStatus,
       };
     });
     setHintTiles(null);
@@ -241,14 +264,14 @@ export function usePikachuGame() {
   const useHint = useCallback(() => {
     if (state.status !== "PLAYING" || state.connectingPath !== null) return;
     if (state.hintsLeft <= 0) {
-      showToast("No hints left!");
+      showToast("Hết lượt gợi ý!");
       playSound("fail");
       return;
     }
 
     const hint = hintService.getHint(state.board);
     if (!hint) {
-      showToast("No matching moves available!");
+      showToast("Không tìm thấy nước đi nào hợp lệ!");
       playSound("fail");
       return;
     }
@@ -360,6 +383,7 @@ export function usePikachuGame() {
               .flat()
               .filter((tile) => !tile.isRemoved);
             let nextStatus = stateAfterMatch.status;
+            let currentShufflesLeft = stateAfterMatch.shufflesLeft;
 
             if (activeTiles.length === 0) {
               const maxLvl = levelService.getMaxLevel();
@@ -372,11 +396,24 @@ export function usePikachuGame() {
               }
             } else {
               // Guarantee solvability check
-              const solvability = gameService.ensureSolvable(shiftedBoard);
-              shiftedBoard = solvability.board;
-              if (solvability.autoShuffled) {
-                showToast("No moves left! Auto-shuffled board.");
-                playSound("shuffle");
+              let hasMoves = hintService.getHint(shiftedBoard) !== null;
+              if (!hasMoves) {
+                while (!hasMoves && currentShufflesLeft > 0) {
+                  shiftedBoard = shuffleService.shuffle(shiftedBoard);
+                  currentShufflesLeft = currentShufflesLeft - 1;
+                  hasMoves = hintService.getHint(shiftedBoard) !== null;
+                  if (hasMoves) {
+                    showToast("Không còn nước đi! Tự động đổi vị trí.");
+                    playSound("shuffle");
+                  }
+                }
+
+                if (!hasMoves) {
+                  // Still no moves and 0 shuffles left -> Game Over
+                  nextStatus = "GAME_OVER";
+                  playSound("gameover");
+                  showToast("Không còn nước đi và đã hết lượt đổi vị trí!");
+                }
               }
             }
 
@@ -387,6 +424,7 @@ export function usePikachuGame() {
               highScore: Math.max(stateAfterMatch.highScore, nextScore),
               connectingPath: null,
               selectedTile: null,
+              shufflesLeft: currentShufflesLeft,
               status: nextStatus,
             };
           });

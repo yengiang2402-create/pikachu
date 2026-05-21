@@ -154,7 +154,9 @@ export const HUD: React.FC = () => {
                 {status === "GAME_OVER" && (
                     <div className="absolute inset-0 bg-black/70 backdrop-blur-md flex flex-col items-center justify-center gap-4 z-40">
                         <div className="text-7xl">💀</div>
-                        <p className="text-3xl font-black text-rose-400">Hết giờ!</p>
+                        <p className="text-3xl font-black text-rose-400">
+                            {timeLeft <= 0 ? "Hết giờ!" : "Hết nước đi!"}
+                        </p>
                         <p className="text-white/60">Điểm: <span className="text-white font-bold">{score}</span></p>
                         <button
                             onClick={startGame}

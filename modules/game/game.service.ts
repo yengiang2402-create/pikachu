@@ -25,7 +25,7 @@ class GameService {
       highScore,
       timeLeft: config.time,
       hintsLeft: config.hint,
-      shufflesLeft: level + 4, // Level 1 = 5 shuffles, Level 9 = 13 shuffles
+      shufflesLeft: 3, // Cố định 3 lượt đổi vị trí ở mỗi màn
       status: "PLAYING",
       selectedTile: null,
       connectingPath: null,

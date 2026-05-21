@@ -1,16 +1,15 @@
 import { LevelConfig } from "@/types/Level";
 
 export const LEVELS: LevelConfig[] = [
-
-  // Level 1 – Start big: 12×8, 96 tiles, 48 pairs, 16 animal types
+  // Level 1 – Start big: 12×8, 96 tiles, 48 pairs, 48 animal types
   {
     level: 1,
     rows: 8,
     cols: 12,
-    animalCount: 16,
+    animalCount: 48,
     movement: "STATIC",
     time: 240,
-    hint: 5,
+    hint: 3,
   },
 
   // Level 2 – 12×8, tiles shift left
@@ -18,10 +17,10 @@ export const LEVELS: LevelConfig[] = [
     level: 2,
     rows: 8,
     cols: 12,
-    animalCount: 18,
+    animalCount: 48,
     movement: "LEFT",
     time: 230,
-    hint: 4,
+    hint: 3,
   },
 
   // Level 3 – 14×8 = 112 tiles, shift right
@@ -29,10 +28,10 @@ export const LEVELS: LevelConfig[] = [
     level: 3,
     rows: 8,
     cols: 14,
-    animalCount: 20,
+    animalCount: 56,
     movement: "RIGHT",
     time: 220,
-    hint: 4,
+    hint: 3,
   },
 
   // Level 4 – 14×8, tiles shift up
@@ -40,10 +39,10 @@ export const LEVELS: LevelConfig[] = [
     level: 4,
     rows: 8,
     cols: 14,
-    animalCount: 22,
+    animalCount: 56,
     movement: "UP",
     time: 220,
-    hint: 4,
+    hint: 3,
   },
 
   // Level 5 – 14×10 = 140 tiles, shift down
@@ -51,7 +50,7 @@ export const LEVELS: LevelConfig[] = [
     level: 5,
     rows: 10,
     cols: 14,
-    animalCount: 26,
+    animalCount: 70,
     movement: "DOWN",
     time: 210,
     hint: 3,
@@ -62,7 +61,7 @@ export const LEVELS: LevelConfig[] = [
     level: 6,
     rows: 10,
     cols: 14,
-    animalCount: 28,
+    animalCount: 70,
     movement: "VERTICAL_SPLIT",
     time: 200,
     hint: 3,
@@ -73,7 +72,7 @@ export const LEVELS: LevelConfig[] = [
     level: 7,
     rows: 10,
     cols: 16,
-    animalCount: 32,
+    animalCount: 70,
     movement: "HORIZONTAL_SPLIT",
     time: 200,
     hint: 3,
@@ -84,7 +83,7 @@ export const LEVELS: LevelConfig[] = [
     level: 8,
     rows: 10,
     cols: 16,
-    animalCount: 36,
+    animalCount: 70,
     movement: "COLLAPSE_CENTER",
     time: 190,
     hint: 3,
@@ -95,7 +94,7 @@ export const LEVELS: LevelConfig[] = [
     level: 9,
     rows: 12,
     cols: 18,
-    animalCount: 42,
+    animalCount: 70,
     movement: "RANDOM",
     time: 180,
     hint: 3,

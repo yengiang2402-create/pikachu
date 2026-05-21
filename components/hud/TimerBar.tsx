@@ -30,13 +30,6 @@ export const TimerBar: React.FC<TimerBarProps> = ({ timeLeft, totalTime }) => {
           style={{ height: `${percentage}%` }}
         />
       </div>
-
-      {/* Numeric time display */}
-      <div className="bg-zinc-950/80 border border-white/10 rounded-lg py-1 w-full text-center shadow-md">
-        <span className="text-[9px] sm:text-xs font-black text-white/90 font-mono">
-          {timeLeft}s
-        </span>
-      </div>
     </div>
   );
 };
