@@ -8,7 +8,7 @@ export const LEVELS: LevelConfig[] = [
     cols: 12,
     animalCount: 48,
     movement: "STATIC",
-    time: 240,
+    time: 300,
     hint: 3,
   },
 
@@ -19,7 +19,7 @@ export const LEVELS: LevelConfig[] = [
     cols: 12,
     animalCount: 48,
     movement: "LEFT",
-    time: 230,
+    time: 280,
     hint: 3,
   },
 
@@ -30,7 +30,7 @@ export const LEVELS: LevelConfig[] = [
     cols: 14,
     animalCount: 56,
     movement: "RIGHT",
-    time: 220,
+    time: 280,
     hint: 3,
   },
 
@@ -41,7 +41,7 @@ export const LEVELS: LevelConfig[] = [
     cols: 14,
     animalCount: 56,
     movement: "UP",
-    time: 220,
+    time: 280,
     hint: 3,
   },
 
@@ -52,7 +52,7 @@ export const LEVELS: LevelConfig[] = [
     cols: 14,
     animalCount: 70,
     movement: "DOWN",
-    time: 210,
+    time: 280,
     hint: 3,
   },
 
@@ -63,7 +63,7 @@ export const LEVELS: LevelConfig[] = [
     cols: 14,
     animalCount: 70,
     movement: "VERTICAL_SPLIT",
-    time: 200,
+    time: 250,
     hint: 3,
   },
 
@@ -74,7 +74,7 @@ export const LEVELS: LevelConfig[] = [
     cols: 16,
     animalCount: 70,
     movement: "HORIZONTAL_SPLIT",
-    time: 200,
+    time: 250,
     hint: 3,
   },
 
@@ -85,7 +85,7 @@ export const LEVELS: LevelConfig[] = [
     cols: 16,
     animalCount: 70,
     movement: "COLLAPSE_CENTER",
-    time: 190,
+    time: 250,
     hint: 3,
   },
 
@@ -96,7 +96,7 @@ export const LEVELS: LevelConfig[] = [
     cols: 18,
     animalCount: 70,
     movement: "RANDOM",
-    time: 180,
+    time: 240,
     hint: 3,
   },
 ];
