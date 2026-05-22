@@ -13,7 +13,8 @@ import { Position } from "@/types/Position";
  * Web Audio API synthesizer for sound effects.
  * Avoids any external asset loading errors while delivering delightful micro-animations.
  */
-function playSound(type: "select" | "match" | "fail" | "victory" | "gameover" | "levelUp" | "shuffle") {
+function playSound(type: "select" | "match" | "fail" | "victory" | "gameover" | "levelUp" | "shuffle", enabled: boolean = true) {
+  if (!enabled) return;
   if (typeof window === "undefined") return;
   const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
   if (!AudioContextClass) return;
@@ -108,7 +109,7 @@ export function usePikachuGame() {
     highScore: 0,
     timeLeft: 180,
     hintsLeft: 3,
-    shufflesLeft: 3,
+    shufflesLeft: 10,
     status: "START",
     selectedTile: null,
     connectingPath: null,
@@ -116,6 +117,7 @@ export function usePikachuGame() {
 
   const [hintTiles, setHintTiles] = useState<[Position, Position] | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -134,7 +136,7 @@ export function usePikachuGame() {
       setState((prev) => {
         if (prev.timeLeft <= 1) {
           clearInterval(timer);
-          playSound("gameover");
+          playSound("gameover", soundEnabled);
           scoreService.saveHighScore(prev.score);
           return {
             ...prev,
@@ -151,7 +153,7 @@ export function usePikachuGame() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [state.status]);
+  }, [state.status, soundEnabled]);
 
   // Load High Score on Mount
   useEffect(() => {
@@ -168,14 +170,14 @@ export function usePikachuGame() {
     totalLevelTime.current = config.time;
     setState(nextState);
     setHintTiles(null);
-    playSound("select");
-  }, []);
+    playSound("select", soundEnabled);
+  }, [soundEnabled]);
 
   // Action: Load Next Level
   const nextLevel = useCallback(() => {
     const maxLevel = levelService.getMaxLevel();
     if (state.level === maxLevel) {
-      playSound("victory");
+      playSound("victory", soundEnabled);
       scoreService.saveHighScore(state.score);
       setState((prev) => ({
         ...prev,
@@ -190,30 +192,30 @@ export function usePikachuGame() {
     const nextState = gameService.initLevel(nextLvl, state.score);
     setState(nextState);
     setHintTiles(null);
-    playSound("levelUp");
-  }, [state.level, state.score]);
+    playSound("levelUp", soundEnabled);
+  }, [state.level, state.score, soundEnabled]);
 
   // Action: Pause / Resume Game
   const pauseGame = useCallback(() => {
     setState((prev) => {
       if (prev.status === "PLAYING") {
-        playSound("select");
+        playSound("select", soundEnabled);
         return { ...prev, status: "PAUSED" };
       }
       if (prev.status === "PAUSED") {
-        playSound("select");
+        playSound("select", soundEnabled);
         return { ...prev, status: "PLAYING" };
       }
       return prev;
     });
-  }, []);
+  }, [soundEnabled]);
 
   // Action: Manual Shuffle Button Click
   const manualShuffle = useCallback(() => {
     if (state.status !== "PLAYING" || state.connectingPath !== null) return;
     if (state.shufflesLeft <= 0) {
       showToast("Hết lượt đổi vị trí!");
-      playSound("fail");
+      playSound("fail", soundEnabled);
       return;
     }
 
@@ -238,15 +240,15 @@ export function usePikachuGame() {
 
         if (!hasMoves) {
           nextStatus = "GAME_OVER";
-          playSound("gameover");
+          playSound("gameover", soundEnabled);
           showToast("Không còn nước đi và đã hết lượt đổi vị trí!");
         } else {
           showToast("Đã đảo vị trí các ô!");
-          playSound("shuffle");
+          playSound("shuffle", soundEnabled);
         }
       } else {
         showToast("Đã đảo vị trí các ô!");
-        playSound("shuffle");
+        playSound("shuffle", soundEnabled);
       }
 
       return {
@@ -258,27 +260,27 @@ export function usePikachuGame() {
       };
     });
     setHintTiles(null);
-  }, [state.status, state.connectingPath, state.shufflesLeft, showToast]);
+  }, [state.status, state.connectingPath, state.shufflesLeft, showToast, soundEnabled]);
 
   // Action: Use Hint Button Click
   const useHint = useCallback(() => {
     if (state.status !== "PLAYING" || state.connectingPath !== null) return;
     if (state.hintsLeft <= 0) {
       showToast("Hết lượt gợi ý!");
-      playSound("fail");
+      playSound("fail", soundEnabled);
       return;
     }
 
     const hint = hintService.getHint(state.board);
     if (!hint) {
       showToast("Không tìm thấy nước đi nào hợp lệ!");
-      playSound("fail");
+      playSound("fail", soundEnabled);
       return;
     }
 
     const [t1, t2] = hint;
     setHintTiles([t1.position, t2.position]);
-    playSound("select");
+    playSound("select", soundEnabled);
 
     setState((prev) => ({
       ...prev,
@@ -298,7 +300,7 @@ export function usePikachuGame() {
         return prevHint;
       });
     }, 4000);
-  }, [state.status, state.connectingPath, state.hintsLeft, state.board, showToast]);
+  }, [state.status, state.connectingPath, state.hintsLeft, state.board, showToast, soundEnabled]);
 
   // Action: Handle Tile Click
   const handleTileClick = useCallback((row: number, col: number) => {
@@ -317,7 +319,7 @@ export function usePikachuGame() {
       // 1. Re-clicked selected tile -> Unselect
       if (selected && selected.row === row && selected.col === col) {
         board[row][col].isSelected = false;
-        playSound("select");
+        playSound("select", soundEnabled);
         return {
           ...prev,
           board,
@@ -328,7 +330,7 @@ export function usePikachuGame() {
       // 2. Select first tile
       if (!selected) {
         board[row][col].isSelected = true;
-        playSound("select");
+        playSound("select", soundEnabled);
         return {
           ...prev,
           board,
@@ -343,7 +345,7 @@ export function usePikachuGame() {
       const matchCheck = validatorService.validateMatch(board, t1, t2);
 
       if (matchCheck.isValid && matchCheck.path.length > 0) {
-        playSound("match");
+        playSound("match", soundEnabled);
         t1.isSelected = true;
         t2.isSelected = true;
 
@@ -389,10 +391,10 @@ export function usePikachuGame() {
               const maxLvl = levelService.getMaxLevel();
               if (stateAfterMatch.level === maxLvl) {
                 nextStatus = "VICTORY";
-                playSound("victory");
+                playSound("victory", soundEnabled);
               } else {
                 nextStatus = "LEVEL_COMPLETED";
-                playSound("levelUp");
+                playSound("levelUp", soundEnabled);
               }
             } else {
               // Guarantee solvability check
@@ -404,14 +406,14 @@ export function usePikachuGame() {
                   hasMoves = hintService.getHint(shiftedBoard) !== null;
                   if (hasMoves) {
                     showToast("Không còn nước đi! Tự động đổi vị trí.");
-                    playSound("shuffle");
+                    playSound("shuffle", soundEnabled);
                   }
                 }
 
                 if (!hasMoves) {
                   // Still no moves and 0 shuffles left -> Game Over
                   nextStatus = "GAME_OVER";
-                  playSound("gameover");
+                  playSound("gameover", soundEnabled);
                   showToast("Không còn nước đi và đã hết lượt đổi vị trí!");
                 }
               }
@@ -439,7 +441,7 @@ export function usePikachuGame() {
         // Invalid match -> Unselect t1, select t2
         board[selected.row][selected.col].isSelected = false;
         board[row][col].isSelected = true;
-        playSound("fail");
+        playSound("fail", soundEnabled);
         return {
           ...prev,
           board,
@@ -447,13 +449,15 @@ export function usePikachuGame() {
         };
       }
     });
-  }, [state.status, state.connectingPath, state.board, showToast]);
+  }, [state.status, state.connectingPath, state.board, showToast, soundEnabled]);
 
   return {
     ...state,
     totalLevelTime: totalLevelTime.current,
     hintTiles,
     toastMessage,
+    soundEnabled,
+    setSoundEnabled,
     startGame,
     nextLevel,
     pauseGame,

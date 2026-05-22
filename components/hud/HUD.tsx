@@ -27,6 +27,8 @@ export const HUD: React.FC = () => {
         manualShuffle,
         useHint,
         handleTileClick,
+        soundEnabled,
+        setSoundEnabled
     } = usePikachuGame();
 
     const isPlaying = status === "PLAYING";
@@ -68,6 +70,15 @@ export const HUD: React.FC = () => {
                     </button>
                     <HintButton onClick={useHint} hintsLeft={hintsLeft} disabled={hintsLeft === 0 || !isPlaying} />
                     <ShuffleButton onClick={manualShuffle} shufflesLeft={shufflesLeft} disabled={shufflesLeft === 0 || !isPlaying} />
+                    <button
+                        onClick={() => setSoundEnabled((prev) => !prev)}
+                        className={`px-4 py-1.5 rounded-xl text-sm font-bold transition-all active:scale-95 shadow-lg ${soundEnabled
+                            ? "bg-gradient-to-r from-green-500 to-emerald-500 shadow-green-500/30"
+                            : "bg-gradient-to-r from-gray-600 to-gray-700 shadow-gray-500/20 opacity-70"
+                            }`}
+                    >
+                        {soundEnabled ? "🔊 Sound On" : "🔇 Sound Off"}
+                    </button>
                 </div>
 
                 {/* Level + Score */}
